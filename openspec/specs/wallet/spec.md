@@ -126,14 +126,14 @@ Covered by `test/ledger.check.ts` (the `assert.notEqual(initialSummary.wallet, '
 - **WHEN** the server cannot save the fetched wallet to storage
 - **THEN** it still emits `wallet.updated` and serves the fetched wallet from memory
 
-Known gap: the failed save leaves no log (#17). No automated test covers this.
+No automated test covers this.
 
 #### Scenario: TUI without the server plugin
 
-- **WHEN** the TUI's wallet call fails, for example because the server plugin is not loaded on a remote server
+- **WHEN** the TUI's wallet call fails because the server plugin is not serving the wallet, for example because it is not loaded on a remote server
 - **THEN** the sidebar shows no key or global balance line and no error
 
-No automated test covers this.
+Covered by `test/rpc-failure.check.ts` (the `isServerPluginUnreachable` assertions for `rpc.unavailable` and `rpc.method_not_found`). No automated test covers the sidebar.
 
 #### Scenario: Timed fetch
 
@@ -243,3 +243,47 @@ Covered by `test/gui-budget.check.ts` (assertion message `key is tighter`).
 - **THEN** the tone is neutral at 20% and warning at 5%
 
 Covered by `test/gui-budget.check.ts` (assertion messages `20% is not below 20%` and `5% is not below 5%`).
+
+### Requirement: Failed wallet storage is logged
+
+The server SHALL log a warning when it cannot save the fetched wallet, cannot read the stored wallet, or reads a stored value that is not a wallet, at most one warning a day. A missing stored wallet SHALL NOT be logged.
+
+#### Scenario: Saving the wallet fails and is logged
+
+- **WHEN** the server cannot save the fetched wallet to storage
+- **THEN** it logs a warning
+
+No automated test covers this.
+
+#### Scenario: Loading the stored wallet fails
+
+- **WHEN** the server cannot read the storage key `wallet` when it starts
+- **THEN** it starts with no wallet and logs a warning
+
+No automated test covers this.
+
+#### Scenario: Stored wallet that does not decode is logged
+
+- **WHEN** the stored value under `wallet` is not a wallet when the server starts
+- **THEN** it starts with no wallet and logs a warning
+
+No automated test covers this.
+
+#### Scenario: No stored wallet
+
+- **WHEN** the storage has no value under `wallet` when the server starts
+- **THEN** it starts with no wallet and logs nothing
+
+No automated test covers this.
+
+### Requirement: The TUI reports wallet load failures
+
+When the TUI's wallet call fails for a reason other than the server plugin not serving the wallet, the TUI SHALL show a warning toast that starts with `OpenRouter wallet unavailable:` and SHALL keep its last wallet. This applies to the first load and to each load after a `wallet.updated` event.
+
+#### Scenario: Server wallet handler fails
+
+- **WHEN** the TUI's wallet call fails with an error other than the server plugin not serving the wallet, for example the server's wallet handler fails
+- **THEN** the TUI shows a warning toast that starts with `OpenRouter wallet unavailable:`
+- **AND** it keeps its last wallet
+
+Covered by `test/rpc-failure.check.ts` (the `isServerPluginUnreachable` and `rpcFailureMessage` assertions for `rpc.internal` and a plain `Error`). No automated test covers the toast.
