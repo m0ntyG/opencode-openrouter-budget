@@ -1,0 +1,203 @@
+# budget-dialog Specification
+
+## Purpose
+
+The `/openrouter-budget` dialog in the OpenCode TUI: session spend, limits and the list of requests, readable at any terminal width.
+
+## Requirements
+
+### Requirement: The dialog opens from the command
+
+The `/openrouter-budget` slash command and the `OpenRouter budget` palette entry SHALL load the summary of the current session and open the dialog, extra large and centred. Outside a session the dialog SHALL show an empty session. When the summary cannot be loaded, the TUI SHALL show an error toast `OpenRouter budget unavailable: <error>` and SHALL NOT open the dialog. The dialog SHALL keep the summary it opened with; only its wallet changes while it is open.
+
+#### Scenario: Server plugin not reachable
+
+- **WHEN** the user runs `/openrouter-budget` and the summary call fails
+- **THEN** an error toast starting with `OpenRouter budget unavailable:` appears
+- **AND** no dialog opens
+
+No automated test covers this.
+
+### Requirement: Every line fits inside the dialog
+
+Every line of the dialog SHALL fit inside the dialog's content width, at any terminal width, and each request SHALL take one line. The table SHALL keep one column free for the list's scrollbar.
+
+#### Scenario: 54-column dialog
+
+- **WHEN** the dialog content is 54 columns wide
+- **THEN** no line is wider than 54 columns
+- **AND** no table line is wider than 53 columns
+
+Covered by `test/dialog-layout.check.ts` (block `#narrow-one-line` and the block after it).
+
+#### Scenario: Very narrow dialog
+
+- **WHEN** the dialog content is 30 columns wide
+- **THEN** no line is wider than 30 columns
+
+Covered by `test/dialog-layout.check.ts` (block `// A very narrow dialog still keeps every line inside its width.`).
+
+### Requirement: The table is wide or compact
+
+When the table is at least 90 columns wide (the content width minus the scrollbar column), the dialog SHALL show the wide table: Time (`HH:MM:SS`), Model, Role, OpenRouter, BYOK, In and Out, with the figures right-aligned. A narrower dialog SHALL show the compact table instead: Time (`HH:MM`), Model, Role and one Cost column, without In and Out.
+
+#### Scenario: Wide table
+
+- **WHEN** the dialog content is 110 columns wide and the list has a compaction request and an unknown BYOK cost
+- **THEN** the header reads Time, Model, Role, OpenRouter, BYOK, In, Out
+- **AND** times show seconds, and figures are right-aligned
+
+Covered by `test/dialog-layout.check.ts` (block `#wide-columns`).
+
+#### Scenario: Compact table
+
+- **WHEN** the dialog content is 54 columns wide
+- **THEN** the header reads `Time   Model                     Role            Cost`
+- **AND** times show hours and minutes only
+
+Covered by `test/dialog-layout.check.ts` (block `#narrow-one-line`, the `narrow.tableHeader` and `narrow.requests` assertions).
+
+### Requirement: The table shows only columns that carry information
+
+The table SHALL leave out the Role column when every request is primary, and SHALL leave the role cell blank for a primary request. When every BYOK cost is 0, the wide table SHALL show one Cost column instead of OpenRouter and BYOK. When the Model column would get fewer than 10 columns, the table SHALL drop the Role column. A model name that does not fit SHALL drop its provider prefix, then be cut with `…`.
+
+#### Scenario: All requests primary with no BYOK cost
+
+- **WHEN** the dialog is 110 columns wide and every request is primary with a BYOK cost of 0
+- **THEN** the header is Time, Model, Cost, In, Out
+
+Covered by `test/dialog-layout.check.ts` (block `// Repeated values drop out: …`).
+
+#### Scenario: Model column too narrow for the Role column
+
+- **WHEN** keeping the Role column would leave the Model column fewer than 10 columns
+- **THEN** the table has no Role column
+
+No automated test covers this.
+
+#### Scenario: Long model name
+
+- **WHEN** a 54-column dialog shows the model `anthropic/claude-sonnet-5-5-thinking-extended-preview`
+- **THEN** the row shows `claude-sonnet-5-5-thinking-extended…`
+
+Covered by `test/dialog-layout.check.ts` (block `// A long model drops its provider, then gets cut.`).
+
+### Requirement: Older requests are grouped by day
+
+The list SHALL show requests newest first. It SHALL show day rules only when it reaches back before today: `Today`, `Yesterday`, or the weekday and date, with the year when it is not the current year.
+
+#### Scenario: Only today's requests
+
+- **WHEN** every request in the list is from today
+- **THEN** the list has no day rules
+
+Covered by `test/dialog-layout.check.ts` (block `#day-headings`, `todayOnly`).
+
+#### Scenario: Requests from earlier days
+
+- **WHEN** the list has requests from today and yesterday
+- **THEN** a `Today` rule and a `Yesterday` rule separate them
+
+Covered by `test/dialog-layout.check.ts` (block `#narrow-one-line`, the `narrow.requests` assertion).
+
+#### Scenario: Requests from an earlier year
+
+- **WHEN** the list has requests from 23 November of this year and 31 December of last year
+- **THEN** the rules read `Mon, Nov 23` and `Wed, Dec 31, 2025`
+
+Covered by `test/dialog-layout.check.ts` (block `#day-headings`, `older`).
+
+### Requirement: The list height adapts to the terminal
+
+The request list SHALL take the height the terminal leaves after the rest of the dialog, and at least 3 lines; when the list is shorter than that, it SHALL take its own length.
+
+#### Scenario: Short terminal
+
+- **WHEN** the terminal is 10 lines tall and the list has 5 lines
+- **THEN** the list is 3 lines tall and scrolls
+
+Covered by `test/dialog-layout.check.ts` (block `// The list takes what the screen leaves, …`, `listHeight(narrow, 10)`).
+
+#### Scenario: Short list
+
+- **WHEN** the terminal is 10 lines tall and the list has 1 line
+- **THEN** the list is 1 line tall
+
+Covered by `test/dialog-layout.check.ts` (block `// The list takes what the screen leaves, …`, `listHeight(todayOnly, 10)`).
+
+### Requirement: Numbers use fixed formats
+
+Costs SHALL show 4 decimals, because a request usually costs a fraction of a cent. Balances SHALL show 2 decimals. Token counts SHALL use thousands separators. Times SHALL use a 24-hour clock, where the midnight hour reads `00`.
+
+#### Scenario: Costs, balances and tokens
+
+- **WHEN** the dialog shows a request that cost 0.089 with 126505 input tokens, and a key balance of 78.42
+- **THEN** they read `$0.0890`, `126,505` and `$78.42 left`
+
+Covered by `test/dialog-layout.check.ts` (blocks `#wide-columns` and `#figures-once`).
+
+#### Scenario: Request just after midnight
+
+- **WHEN** a request was captured at 00:00:05 local time
+- **THEN** its time reads `00:00:05` in the wide table
+
+No automated test covers this.
+
+### Requirement: The summary shows each figure once
+
+The dialog SHALL show a Spend section (`Session total` with the OpenRouter + BYOK sum and the request count, `OpenRouter`, `BYOK upstream`) and a Limits section (`Key limit`, `Effective budget`, `Account credits`, `Key`, `Note`, each when known), each figure once. The two sections SHALL sit side by side when the Limits section, apart from the note, which wraps, fits next to the Spend section, and one above the other otherwise. A wallet that reports none of these SHALL read `no limits reported`.
+
+#### Scenario: Narrow dialog
+
+- **WHEN** the dialog content is 54 columns wide
+- **THEN** Spend sits above Limits and each balance appears once
+
+Covered by `test/dialog-layout.check.ts` (block `#figures-once`).
+
+#### Scenario: Wide dialog
+
+- **WHEN** the dialog content is 110 columns wide
+- **THEN** Spend and Limits sit side by side
+
+Covered by `test/dialog-layout.check.ts` (block `#figures-once`, the `wide.summary` assertion).
+
+#### Scenario: Wallet without limits
+
+- **WHEN** the wallet reports no key balance, effective budget, credits, key label, key usage or note
+- **THEN** the Limits section reads `Wallet` with `no limits reported`
+
+No automated test covers this.
+
+### Requirement: The footer explains the figures
+
+The footer SHALL read `BYOK costs are reported by OpenRouter, not an invoice`, then `? = BYOK cost unknown` when the compact table shows an unknown BYOK cost, then `Fetched <time>` when there is a wallet, then `https://openrouter.ai/activity`, and on its own line `↑↓ PgUp PgDn scroll · r refresh · esc close`.
+
+#### Scenario: No wallet
+
+- **WHEN** the dialog has no wallet
+- **THEN** the footer has no `Fetched` time
+
+Covered by `test/dialog-layout.check.ts` (block `// No wallet yet, no requests yet.`).
+
+### Requirement: Keys work while the dialog is open
+
+While the dialog is open, `r` SHALL refresh the wallet, the arrow keys SHALL scroll the list by one line, Page Up and Page Down by the list's height, Home SHALL jump to the newest request and End to the oldest. Clicking `esc` in the dialog's header SHALL close it. When the refresh call fails, the TUI SHALL show an error toast `Wallet refresh failed: <error>`.
+
+#### Scenario: Refresh from the dialog
+
+- **WHEN** the user presses `r` in the dialog
+- **THEN** the Limits section shows the refreshed wallet
+
+No automated test covers this.
+
+### Requirement: Empty states are explicit
+
+Without wallet data the Limits section SHALL read `Wallet` with `no data yet · press r`. Without requests the heading SHALL read `Requests`, the table header SHALL be hidden and the list SHALL read `No OpenRouter requests captured in this session yet.`
+
+#### Scenario: New session before its first request
+
+- **WHEN** the dialog opens for a session with no captured requests and no wallet
+- **THEN** the list reads `No OpenRouter requests captured in this session yet.`
+- **AND** the Limits section reads `no data yet · press r`
+
+Covered by `test/dialog-layout.check.ts` (block `// No wallet yet, no requests yet.`).
