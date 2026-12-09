@@ -82,7 +82,7 @@ Covered by `test/ledger.check.ts` (the `capture` helper waits for the `updated` 
 
 ### Requirement: Spend totals cover every request
 
-The ledger SHALL keep only the newest 1000 entries of a session. `totalUSD`, `byokUSD` and `unknownBYOK` SHALL include every captured request, including requests whose entries were dropped. Known gap: the request count is the number of retained entries, so it stops at 1000 while the totals keep growing.
+The ledger SHALL keep only the newest 1000 entries of a session. `totalUSD`, `byokUSD` and `unknownBYOK` SHALL include every captured request, including requests whose entries were dropped. Known gap: the request count is the number of retained entries, so it stops at 1000 while the totals keep growing (#16).
 
 #### Scenario: Session past 1000 requests
 

@@ -121,6 +121,20 @@ The server SHALL fetch the wallet when it starts and every 5 minutes, skipping a
 
 Covered by `test/ledger.check.ts` (the `assert.notEqual(initialSummary.wallet, 'corrupt')` assertion).
 
+#### Scenario: Saving the wallet fails
+
+- **WHEN** the server cannot save the fetched wallet to storage
+- **THEN** it still emits `wallet.updated` and serves the fetched wallet from memory
+
+Known gap: the failed save leaves no log (#17). No automated test covers this.
+
+#### Scenario: TUI without the server plugin
+
+- **WHEN** the TUI's wallet call fails, for example because the server plugin is not loaded on a remote server
+- **THEN** the sidebar shows no key or global balance line and no error
+
+No automated test covers this.
+
 #### Scenario: Timed fetch
 
 - **WHEN** the 5-minute timer fires and the last wallet is at least 1 minute old
