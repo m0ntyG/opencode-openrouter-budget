@@ -16,7 +16,7 @@ The server SHALL keep what OpenRouter charged (`usage.cost`) in `totalUSD` and w
 - **THEN** `totalUSD` does not change
 - **AND** `byokUSD` grows by 0.25
 
-Covered by `test/ledger.check.ts` (block `// BYOK request: …`) and `test/parse.check.ts` (block `// BYOK: the upstream cost is a separate charge…`).
+Covered by `test/ledger.check.ts` (test `a BYOK request keeps OpenRouter's cost at 0 and adds the upstream cost separately`) and `test/parse.check.ts` (test `reports a BYOK upstream cost as a separate charge next to OpenRouter's cost`).
 
 #### Scenario: Session line shows both amounts
 
@@ -36,7 +36,7 @@ The server SHALL record a BYOK cost of 0 when `is_byok` is `false`, and SHALL NO
 - **THEN** the request's BYOK cost is 0
 - **AND** `byokUSD` does not change
 
-Covered by `test/parse.check.ts` (block `// Non-BYOK: …`) and `test/ledger.check.ts` (block `// Non-BYOK request: …`).
+Covered by `test/parse.check.ts` (test `does not count a non-BYOK upstream figure, already inside cost, as an extra charge`) and `test/ledger.check.ts` (test `a non-BYOK request leaves BYOK alone, since its upstream figure is already inside cost`).
 
 ### Requirement: A missing BYOK cost is unknown, never $0
 
@@ -48,14 +48,14 @@ The server SHALL treat the BYOK cost of a request as unknown when `is_byok` is m
 - **THEN** the request's BYOK cost is unknown
 - **AND** `unknownBYOK` grows by 1 and `byokUSD` does not change
 
-Covered by `test/parse.check.ts` (block `// Usage without is_byok …`) and `test/ledger.check.ts` (block `// No is_byok in the usage: …`).
+Covered by `test/parse.check.ts` (test `reports usage without is_byok as unknown BYOK, not zero`) and `test/ledger.check.ts` (test `usage without is_byok is counted separately as unknown BYOK`).
 
 #### Scenario: BYOK request without an upstream figure
 
 - **WHEN** a response reports `is_byok: true` and no `upstream_inference_cost`
 - **THEN** the request's BYOK cost is unknown
 
-Covered by `test/parse.check.ts` (block `// BYOK without an upstream figure is unknown, not zero`).
+Covered by `test/parse.check.ts` (test `reports BYOK without an upstream figure as unknown, not zero`).
 
 ### Requirement: Unknown BYOK requests are counted, not guessed
 
@@ -80,7 +80,7 @@ No automated test covers this.
 - **WHEN** the dialog shows a session with 132 requests whose BYOK cost is unknown
 - **THEN** the `BYOK upstream` row ends with `132 unknown` in the warning tone
 
-Covered by `test/dialog-layout.check.ts` (block `#unknown-marked`, the assertion on `narrow.summary`).
+Covered by `test/dialog-layout.check.ts` (test ``marks unknown BYOK as `?` or `unknown`, in the warning tone``, the assertion on `narrow.summary`).
 
 #### Scenario: Spend row of the desktop pill
 
@@ -100,7 +100,7 @@ The TUI dialog's compact table SHALL show a request with an unknown BYOK cost as
 - **THEN** the compact table shows `$0.0164?` in the warning tone and the footer contains `? = BYOK cost unknown`
 - **AND** the wide table shows `unknown` in the warning tone and the footer has no `?` note
 
-Covered by `test/dialog-layout.check.ts` (block `#unknown-marked`).
+Covered by `test/dialog-layout.check.ts` (test ``marks unknown BYOK as `?` or `unknown`, in the warning tone``).
 
 #### Scenario: Desktop panel row
 
@@ -126,7 +126,7 @@ The server SHALL load a session ledger that was saved before BYOK tracking exist
 - **WHEN** the stored ledger has `totalUSD` 0.5, one entry and no BYOK fields
 - **THEN** the session summary reports `totalUSD` 0.5, `byokUSD` 0 and `unknownBYOK` 1
 
-Covered by `test/ledger.check.ts` (block `// A legacy ledger reports its old entries as unknown BYOK, never as a zero.`).
+Covered by `test/ledger.check.ts` (test `a ledger saved before BYOK tracking reports its old entries as unknown BYOK, never as zero`).
 
 #### Scenario: Legacy entry in the desktop panel
 

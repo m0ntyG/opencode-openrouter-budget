@@ -28,14 +28,14 @@ Every line of the dialog SHALL fit inside the dialog's content width, at any ter
 - **THEN** no line is wider than 54 columns
 - **AND** no table line is wider than 53 columns
 
-Covered by `test/dialog-layout.check.ts` (block `#narrow-one-line` and the block after it).
+Covered by `test/dialog-layout.check.ts` (tests `keeps every narrow line within 54 columns` and `leaves one table column free for the list's scrollbar, one line per request`).
 
 #### Scenario: Very narrow dialog
 
 - **WHEN** the dialog content is 30 columns wide
 - **THEN** no line is wider than 30 columns
 
-Covered by `test/dialog-layout.check.ts` (block `// A very narrow dialog still keeps every line inside its width.`).
+Covered by `test/dialog-layout.check.ts` (test `keeps every line of a very narrow dialog inside its width`).
 
 ### Requirement: The table is wide or compact
 
@@ -47,7 +47,7 @@ When the table is at least 90 columns wide (the content width minus the scrollba
 - **THEN** the header reads Time, Model, Role, OpenRouter, BYOK, In, Out
 - **AND** times show seconds, and figures are right-aligned
 
-Covered by `test/dialog-layout.check.ts` (block `#wide-columns`).
+Covered by `test/dialog-layout.check.ts` (test `shows OpenRouter, BYOK, In and Out columns, right-aligned, when wide`).
 
 #### Scenario: Compact table
 
@@ -55,7 +55,7 @@ Covered by `test/dialog-layout.check.ts` (block `#wide-columns`).
 - **THEN** the header reads `Time   Model                     Role            Cost`
 - **AND** times show hours and minutes only
 
-Covered by `test/dialog-layout.check.ts` (block `#narrow-one-line`, the `narrow.tableHeader` and `narrow.requests` assertions).
+Covered by `test/dialog-layout.check.ts` (test `leaves one table column free for the list's scrollbar, one line per request`, the `narrow.tableHeader` and `narrow.requests` assertions).
 
 ### Requirement: The table shows only columns that carry information
 
@@ -66,7 +66,7 @@ The table SHALL leave out the Role column when every request is primary, and SHA
 - **WHEN** the dialog is 110 columns wide and every request is primary with a BYOK cost of 0
 - **THEN** the header is Time, Model, Cost, In, Out
 
-Covered by `test/dialog-layout.check.ts` (block `// Repeated values drop out: …`).
+Covered by `test/dialog-layout.check.ts` (test `drops the Role column when all are primary and the BYOK column when all are zero`).
 
 #### Scenario: Model column too narrow for the Role column
 
@@ -80,7 +80,7 @@ No automated test covers this.
 - **WHEN** a 54-column dialog shows the model `anthropic/claude-sonnet-5-5-thinking-extended-preview`
 - **THEN** the row shows `claude-sonnet-5-5-thinking-extended…`
 
-Covered by `test/dialog-layout.check.ts` (block `// A long model drops its provider, then gets cut.`).
+Covered by `test/dialog-layout.check.ts` (test `drops the provider of a long model, then cuts it`).
 
 ### Requirement: Older requests are grouped by day
 
@@ -91,21 +91,21 @@ The list SHALL show requests newest first. It SHALL show day rules only when it 
 - **WHEN** every request in the list is from today
 - **THEN** the list has no day rules
 
-Covered by `test/dialog-layout.check.ts` (block `#day-headings`, `todayOnly`).
+Covered by `test/dialog-layout.check.ts` (test `adds day rules only when the list reaches back before today`, `todayOnly`).
 
 #### Scenario: Requests from earlier days
 
 - **WHEN** the list has requests from today and yesterday
 - **THEN** a `Today` rule and a `Yesterday` rule separate them
 
-Covered by `test/dialog-layout.check.ts` (block `#narrow-one-line`, the `narrow.requests` assertion).
+Covered by `test/dialog-layout.check.ts` (test `leaves one table column free for the list's scrollbar, one line per request`, the `narrow.requests` assertion).
 
 #### Scenario: Requests from an earlier year
 
 - **WHEN** the list has requests from 23 November of this year and 31 December of last year
 - **THEN** the rules read `Mon, Nov 23` and `Wed, Dec 31, 2025`
 
-Covered by `test/dialog-layout.check.ts` (block `#day-headings`, `older`).
+Covered by `test/dialog-layout.check.ts` (test `adds day rules only when the list reaches back before today`, `older`).
 
 ### Requirement: The list height adapts to the terminal
 
@@ -116,14 +116,14 @@ The request list SHALL take the height the terminal leaves after the rest of the
 - **WHEN** the terminal is 10 lines tall and the list has 5 lines
 - **THEN** the list is 3 lines tall and scrolls
 
-Covered by `test/dialog-layout.check.ts` (block `// The list takes what the screen leaves, …`, `listHeight(narrow, 10)`).
+Covered by `test/dialog-layout.check.ts` (test `gives the list what the screen leaves, at least 3 lines and at most its own length`, `listHeight(narrow, 10)`).
 
 #### Scenario: Short list
 
 - **WHEN** the terminal is 10 lines tall and the list has 1 line
 - **THEN** the list is 1 line tall
 
-Covered by `test/dialog-layout.check.ts` (block `// The list takes what the screen leaves, …`, `listHeight(todayOnly, 10)`).
+Covered by `test/dialog-layout.check.ts` (test `gives the list what the screen leaves, at least 3 lines and at most its own length`, `listHeight(todayOnly, 10)`).
 
 ### Requirement: Numbers use fixed formats
 
@@ -134,7 +134,7 @@ Costs SHALL show 4 decimals, because a request usually costs a fraction of a cen
 - **WHEN** the dialog shows a request that cost 0.089 with 126505 input tokens, and a key balance of 78.42
 - **THEN** they read `$0.0890`, `126,505` and `$78.42 left`
 
-Covered by `test/dialog-layout.check.ts` (blocks `#wide-columns` and `#figures-once`).
+Covered by `test/dialog-layout.check.ts` (tests `shows OpenRouter, BYOK, In and Out columns, right-aligned, when wide` and ``shows each figure once, as `Label  value`, in two sections``).
 
 #### Scenario: Request just after midnight
 
@@ -152,14 +152,14 @@ The dialog SHALL show a Spend section (`Session total` with the OpenRouter + BYO
 - **WHEN** the dialog content is 54 columns wide
 - **THEN** Spend sits above Limits and each balance appears once
 
-Covered by `test/dialog-layout.check.ts` (block `#figures-once`).
+Covered by `test/dialog-layout.check.ts` (test ``shows each figure once, as `Label  value`, in two sections``).
 
 #### Scenario: Wide dialog
 
 - **WHEN** the dialog content is 110 columns wide
 - **THEN** Spend and Limits sit side by side
 
-Covered by `test/dialog-layout.check.ts` (block `#figures-once`, the `wide.summary` assertion).
+Covered by `test/dialog-layout.check.ts` (test ``shows each figure once, as `Label  value`, in two sections``, the `wide.summary` assertion).
 
 #### Scenario: Wallet without limits
 
@@ -177,7 +177,7 @@ The footer SHALL read `BYOK costs are reported by OpenRouter, not an invoice`, t
 - **WHEN** the dialog has no wallet
 - **THEN** the footer has no `Fetched` time
 
-Covered by `test/dialog-layout.check.ts` (block `// No wallet yet, no requests yet.`).
+Covered by `test/dialog-layout.check.ts` (test `shows placeholders when there is no wallet and no request yet`).
 
 ### Requirement: Keys work while the dialog is open
 
@@ -200,4 +200,4 @@ Without wallet data the Limits section SHALL read `Wallet` with `no data yet · 
 - **THEN** the list reads `No OpenRouter requests captured in this session yet.`
 - **AND** the Limits section reads `no data yet · press r`
 
-Covered by `test/dialog-layout.check.ts` (block `// No wallet yet, no requests yet.`).
+Covered by `test/dialog-layout.check.ts` (test `shows placeholders when there is no wallet and no request yet`).

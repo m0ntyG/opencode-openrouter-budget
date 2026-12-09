@@ -51,21 +51,21 @@ The decoders SHALL ignore fields the plugin does not model and treat every model
 - **WHEN** `/api/v1/key` returns fields such as `is_management_key` that the plugin does not model
 - **THEN** the decoded key data has the modelled fields and drops the others
 
-Covered by `test/decode.check.ts` (the first `decodeKeyInfo` block, message `unmodeled fields must be dropped`).
+Covered by `test/decode.check.ts` (test `decodes a real GET /api/v1/key response and drops unmodelled fields`, message `unmodeled fields must be dropped`).
 
 #### Scenario: Unlimited key
 
 - **WHEN** `/api/v1/key` returns `limit: null` and `limit_remaining: null`
 - **THEN** the decoded key data keeps both as null
 
-Covered by `test/decode.check.ts` (block `// Unlimited key: limit and limit_remaining come back as null`).
+Covered by `test/decode.check.ts` (test `decodes an unlimited key, whose limit and limit_remaining are null`).
 
 #### Scenario: Malformed response
 
 - **WHEN** a key or credits response has a field with the wrong type, or is not an object
 - **THEN** the decoder returns no data instead of throwing
 
-Covered by `test/decode.check.ts` (block `// Malformed payloads decode to null instead of throwing`).
+Covered by `test/decode.check.ts` (test `decodes malformed payloads to null instead of throwing`).
 
 ### Requirement: Account credits need a management key
 
@@ -108,7 +108,7 @@ No automated test covers this.
 - **WHEN** the wallet carries that note and the dialog is 54 columns wide
 - **THEN** the limits section shows it in a `Note` row, wrapped under the value column
 
-Covered by `test/dialog-layout.check.ts` (block `// Limits: a $0 key balance still shows; …`).
+Covered by `test/dialog-layout.check.ts` (test `shows a $0 key balance, the effective budget and key rows, and wraps a long note`).
 
 ### Requirement: The server keeps the wallet fresh
 
@@ -119,7 +119,7 @@ The server SHALL fetch the wallet when it starts and every 5 minutes, skipping a
 - **WHEN** the stored value under `wallet` is not a wallet
 - **THEN** the summary never returns that value as the wallet
 
-Covered by `test/ledger.check.ts` (the `assert.notEqual(initialSummary.wallet, 'corrupt')` assertion).
+Covered by `test/ledger.check.ts` (test `a ledger saved before BYOK tracking reports its old entries as unknown BYOK, never as zero`, the `assert.notEqual(initialSummary.wallet, 'corrupt')` assertion).
 
 #### Scenario: Saving the wallet fails
 
@@ -185,7 +185,7 @@ The plugin SHALL show the key limit and the effective budget (the budget that bl
 - **THEN** the dialog's key limit row ends with `BYOK counted: no`
 - **AND** its effective budget row ends with `BYOK counted: yes`
 
-Covered by `test/dialog-layout.check.ts` (block `// Limits: a $0 key balance still shows; …`).
+Covered by `test/dialog-layout.check.ts` (test `shows a $0 key balance, the effective budget and key rows, and wraps a long note`).
 
 #### Scenario: Effective budget counts BYOK, key limit does not, in the desktop panel
 

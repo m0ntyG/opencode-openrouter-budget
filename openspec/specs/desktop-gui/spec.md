@@ -15,7 +15,7 @@ The built `gui-experimental` bundle SHALL load in OpenCode Desktop's main proces
 - **WHEN** the main process evaluates `dist/gui-experimental.cjs` with only the host modules
 - **THEN** the bundle loads and its default export has `setup`, an SVG `logo` and the title `OpenRouter`
 
-Covered by `test/gui-bundle.check.ts`.
+Covered by `test/gui-bundle.check.ts` (test `evaluates in the desktop main process, where window-only SDK exports are undefined and window modules are inert`).
 
 ### Requirement: The pill shows only for sessions the plugin can track
 

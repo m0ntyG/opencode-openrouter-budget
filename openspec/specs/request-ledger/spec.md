@@ -23,7 +23,7 @@ No automated test covers this.
 - **WHEN** a response contains a data line that is not valid JSON
 - **THEN** the parser takes no usage from that line and does not throw
 
-Covered by `test/parse.check.ts` (block `// Malformed lines never throw`).
+Covered by `test/parse.check.ts` (test `never throws on malformed lines`).
 
 ### Requirement: Usage is read from streamed and plain responses
 
@@ -34,14 +34,14 @@ The server SHALL read usage from the last `data:` line of an event stream whose 
 - **WHEN** an event stream ends with a chunk that carries `usage`
 - **THEN** the plugin takes the generation ID, model, cost and token counts from that chunk
 
-Covered by `test/parse.check.ts` (block `// SSE transcript: usage arrives in the final data chunk`).
+Covered by `test/parse.check.ts` (test `captures usage from the final data chunk of an SSE transcript`).
 
 #### Scenario: Plain JSON body
 
 - **WHEN** a non-streamed response has a JSON body with `usage`
 - **THEN** the plugin takes the model and cost from that body
 
-Covered by `test/parse.check.ts` (block `// Plain JSON body (non-streaming)`).
+Covered by `test/parse.check.ts` (test `captures usage from a plain, non-streaming JSON body`).
 
 #### Scenario: Usage without a cost
 
@@ -49,14 +49,14 @@ Covered by `test/parse.check.ts` (block `// Plain JSON body (non-streaming)`).
 - **THEN** the captured usage keeps its token counts
 - **AND** its cost is unknown
 
-Covered by `test/parse.check.ts` (block `// Usage without a cost field still yields tokens, cost stays null`).
+Covered by `test/parse.check.ts` (test `usage without a cost field still yields tokens, with a null cost`).
 
 #### Scenario: Stream without usage
 
 - **WHEN** no chunk of an event stream carries `usage`
 - **THEN** the plugin captures nothing
 
-Covered by `test/parse.check.ts` (block `// Chunks without usage are ignored`).
+Covered by `test/parse.check.ts` (test `ignores chunks without usage`).
 
 ### Requirement: Aborted responses record nothing
 
@@ -78,7 +78,7 @@ For each captured response, the server SHALL add an entry (time, role, model, co
 - **WHEN** the server captures usage for a session
 - **THEN** it emits an `updated` event with the new totals and the new entry's BYOK cost
 
-Covered by `test/ledger.check.ts` (the `capture` helper waits for the `updated` event; the blocks `// BYOK request: …`, `// Non-BYOK request: …` and `// No is_byok in the usage: …` assert on it).
+Covered by `test/ledger.check.ts` (the `capture` helper waits for the `updated` event; tests `a BYOK request keeps OpenRouter's cost at 0 and adds the upstream cost separately`, `a non-BYOK request leaves BYOK alone, since its upstream figure is already inside cost` and `usage without is_byok is counted separately as unknown BYOK` assert on it).
 
 ### Requirement: Spend totals cover every request
 
@@ -131,7 +131,7 @@ When a summary has fewer entries than the session has requests, the TUI dialog a
 - **WHEN** the summary has 3 entries and reports 450 requests
 - **THEN** the dialog heading reads `Requests · 3 of 450 shown · newest first`
 
-Covered by `test/dialog-layout.check.ts` (block `// The heading says when the server sent only the newest requests of the session.`).
+Covered by `test/dialog-layout.check.ts` (test `says in the heading when the server sent only the newest requests of the session`).
 
 #### Scenario: Desktop panel with a partial list
 
