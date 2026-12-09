@@ -141,7 +141,7 @@ Covered by `test/dialog-layout.check.ts` (blocks `#wide-columns` and `#figures-o
 - **WHEN** a request was captured at 00:00:05 local time
 - **THEN** its time reads `00:00:05` in the wide table
 
-No automated test covers this.
+Covered by `test/format.check.ts` (test `clock prints the midnight hour as 00, never 24`).
 
 ### Requirement: The summary shows each figure once
 
