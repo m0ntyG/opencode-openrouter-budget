@@ -43,4 +43,4 @@ Only reasons carry information. Next to code they are hard to find, nobody revie
 - Before changing a symbol, `grep` for it in `docs/adr/` and `openspec/specs/`, and keep what you find true.
 - When `@opencode/plugin` is upgraded, `test/upstream-links.check.ts` fails until every OpenCode `upstream:` note has been re-checked against the new tag and its link updated.
 - The oxlint rule does not reach CSS, JSONC or YAML. Review keeps those files free of comments.
-- Test files still carry comments; `lint/comment-baseline.json` lists them until issue #20 turns them into named tests.
+- Test files carried comments at first; issue #20 turned them into named tests, so `lint/comment-baseline.json` is empty.
