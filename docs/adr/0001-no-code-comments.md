@@ -22,7 +22,9 @@ Only reasons carry information. Next to code they are hard to find, nobody revie
   - **Product behaviour** → a requirement in `openspec/specs/<capability>/spec.md`. Each scenario names the test that covers it, or says "No automated test covers this." A known gap names its GitHub issue.
   - **Host or upstream quirk** → a test that fails when the quirk changes. Where no test can reach it, one line directly above the code: `// upstream: <https link> <reason>`. A GitHub file link is pinned to a tag or a commit SHA. A link into `anomalyco/opencode` uses the tag of the installed `@opencode/plugin`; `test/upstream-links.check.ts` checks this.
   - **JSX, CSS, JSONC or YAML quirk** that cannot hold an `upstream:` note above a line of code → an ADR.
-- ADRs are append-only. To change a decision, add a new ADR with the line `- Supersedes: 000N` and set the old one to `Status: Superseded by 000M`. Only that status line of an old ADR changes.
+- ADRs are append-only. To change a decision, add a new ADR with the line `- Supersedes: 000N` and set the old one to `Status: Superseded by 000M`. The decision text of an accepted ADR never changes. Only two kinds of edit are allowed in place:
+  - the status line;
+  - a reference to an issue, PR, spec or other ADR that has gone stale, such as a gap that a closed issue tracked. Point it at where the fact lives now, or say which issue resolved it.
 - Fix a shortcut, or open a GitHub issue for it. Never excuse it in a comment.
 - Allowed comments: `upstream:` notes; tool directives that change behaviour, such as `/** @jsxImportSource solid-js */` and `// oxlint-disable-next-line <rule>`; and the `permissions` notes in `.github/workflows/*.yml`, which zizmor's `undocumented-permissions` audit expects next to each grant.
 - The `local/no-comments` oxlint rule (`lint/no-comments.ts`) enforces this for JS and TS:
